@@ -19,10 +19,14 @@
 - Products: ws, ws_active, ws_avatar.
 - Examples: Python, Node.js, Go, Java, C#, PHP, Shell.
 
+[WhatsApp Real-time Checker](https://docs.checknumber.ai/whatsapp-advanced-checker) is a separate product. Its checks run at processing time and the file is still delivered asynchronously. This repository covers the three variants listed below.
+
 ## Product contracts
-- `ws`: 500–10,000,000 rows; fields `number`, `activated`.
-- `ws_active`: 1,000–10,000,000 rows; fields `number`, `activated`, `activetime`, `activedays`, `business`. The retired `signature` field is not returned.
-- `ws_avatar`: 500–10,000,000 rows; fields `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `skin_color`. The export uses one canonical `number` column.
+- `ws`: 1–10,000,000 rows; fields `number`, `activated`.
+- `ws_active`: 1–10,000,000 rows; fields `number`, `activated`, `activetime`, `activedays`, `business`. The retired `signature` field is not returned.
+- `ws_avatar`: 1–10,000,000 rows; fields `number`, `activated`, `age`, `avatar`, `category`, `gender`, `hair_color`, `skin_color`. The export uses one canonical `number` column.
+
+For profile exports, check the CSV header before mapping optional columns. Published field lists differ, so avoid relying on fixed column positions.
 
 ## Integration workflow
 1. Send multipart `POST /v1/tasks` with `file` and `task_type`.
@@ -36,7 +40,7 @@
 - Process only phone numbers you are authorized to verify.
 - The sample code is MIT licensed; the API service and product content are governed by their respective terms.
 
-Last reviewed: 2026-10-30.
+Documentation updated: 2026-12-14.
 
 
 ## Upload and billing limits verified 2026-10-30

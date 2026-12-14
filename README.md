@@ -1,6 +1,6 @@
 # WhatsApp Number Checker API — Bulk Verification | CheckNumber
 
-The **CheckNumber WhatsApp Number Checker API** is a family of three asynchronous, file-based products for WhatsApp registration, activity, and profile signals. Upload E.164 phone numbers, poll the task, and download the exported result. This is the official CheckNumber example repository, with integrations in Python, Node.js, Go, Java, C#, PHP, and Shell.
+The **CheckNumber WhatsApp Number Checker API** examples cover three asynchronous, file-based products for WhatsApp registration, activity, and profile signals. Upload E.164 phone numbers, poll the task, and download the exported result. This is the official CheckNumber example repository, with integrations in Python, Node.js, Go, Java, C#, PHP, and Shell.
 
 - **Product page:** https://checknumber.ai/products/whatsapp
 - **Base URL:** `https://api.checknumber.ai`
@@ -29,7 +29,7 @@ The **CheckNumber WhatsApp Number Checker API** is a family of three asynchronou
 
 ## What is the CheckNumber WhatsApp Number Checker API?
 
-CheckNumber's WhatsApp API verifies lists of phone numbers through three task types: `ws` checks registration, `ws_active` adds documented activity and Business-account signals, and `ws_avatar` returns documented profile and inferred image signals. All three use the same bulk workflow: upload a text file to `POST /v1/tasks`, poll `POST /v1/gettasks`, and download the exported result. The API is intended for authorized list verification and enrichment, not messaging, contact discovery, or access to private WhatsApp content.
+CheckNumber's WhatsApp API verifies lists of phone numbers using these three task types: `ws` checks registration, `ws_active` adds documented activity and Business-account signals, and `ws_avatar` returns documented profile and inferred image signals. All three use the same bulk workflow: upload a text file to `POST /v1/tasks`, poll `POST /v1/gettasks`, and download the exported result. The API is intended for authorized list verification and enrichment, not messaging, contact discovery, or access to private WhatsApp content.
 
 ## How do I check if a phone number is registered on WhatsApp via API?
 
@@ -69,15 +69,17 @@ See [`examples/`](./examples) for complete, runnable implementations of this ful
 | Parameter   | Type   | Description                                                        |
 | ----------- | ------ | ----------------------------------------------------------------- |
 | `file`      | file   | Text file, one phone number per line in E.164 format (`+14155550100`) |
-| `task_type` | string | Set to `ws` for the WhatsApp real-time checker                    |
+| `task_type` | string | Use `ws` for the standard registration check                    |
 
-Current product limits:
+[WhatsApp Real-time Checker](https://docs.checknumber.ai/whatsapp-advanced-checker) is a separate product. Its checks run at processing time and the file is still delivered asynchronously. This repository covers the three variants listed below.
+
+Upload limits for these examples:
 
 | `task_type` | Minimum rows | Maximum rows | Product documentation |
 | ----------- | -----------: | -----------: | --- |
-| `ws` | 500 | 10,000,000 | [WhatsApp registration checker](https://docs.checknumber.ai/whatsapp-bulk-checker) |
-| `ws_active` | 1,000 | 10,000,000 | [WhatsApp activity checker](https://docs.checknumber.ai/whatsapp-activity-checker) |
-| `ws_avatar` | 500 | 10,000,000 | [WhatsApp profile checker](https://docs.checknumber.ai/whatsapp-bulk-number-checker-avatar) |
+| `ws` | 1 | 10,000,000 | [WhatsApp registration checker](https://docs.checknumber.ai/whatsapp-bulk-checker) |
+| `ws_active` | 1 | 10,000,000 | [WhatsApp activity checker](https://docs.checknumber.ai/whatsapp-activity-checker) |
+| `ws_avatar` | 1 | 10,000,000 | [WhatsApp profile checker](https://docs.checknumber.ai/whatsapp-bulk-number-checker-avatar) |
 
 **Check status** — `POST https://api.checknumber.ai/v1/gettasks`
 
@@ -145,7 +147,7 @@ Result fields:
 
 The retired `signature` column is not returned.
 
-The status/poll/download workflow is identical to the real-time checker above — change only `task_type` in any of the [code examples](#code-examples).
+The status/poll/download workflow is identical to the standard registration check above — change only `task_type` in any of the [code examples](#code-examples).
 
 ## How do I get WhatsApp profile signals via API?
 
@@ -173,9 +175,11 @@ Result fields:
 
 The catalog normalizes the export to one canonical `number` column.
 
+For profile exports, check the CSV header before mapping optional columns. Published field lists differ, so avoid relying on fixed column positions.
+
 ## What does the WhatsApp number checker API cost?
 
-Pricing is per phone number checked, billed against your account balance. Each `task_type` (`ws`, `ws_active`, `ws_avatar`) has its own per-number rate and minimum batch size.
+Pricing is per phone number checked, billed against your account balance. Each `task_type` (`ws`, `ws_active`, `ws_avatar`) has its own per-number rate and a minimum billable quantity of 500 numbers. The minimum upload is one number.
 
 See current pricing at **https://checknumber.ai/pricing**, and query your remaining balance any time with `GET https://api.checknumber.ai/v1/balance`.
 
@@ -221,6 +225,7 @@ export CHECKNUMBER_API_KEY="YOUR_API_KEY"
 | `401` | none | Missing or invalid API key |
 | `402` | none | Insufficient balance |
 | `404` | none | Task not found |
+| `410` | — | Results expired 60 days after task creation |
 | `413` | none | Uploaded file is too large |
 | `500` | none | Internal error; retry with backoff |
 
